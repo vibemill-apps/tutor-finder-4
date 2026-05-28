@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Marketplace</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #aaa;
+            padding-bottom: 10px;
+        }
+        .search-form {
+            background: #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .search-form input, .search-form select, .search-form button {
+            font-family: inherit;
+            padding: 5px;
+            margin: 2px;
+        }
+        .post-form {
+            background: #e0e0e0;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #bbb;
+            border-radius: 5px;
+        }
+        .post-form h2 {
+            margin-top: 0;
+        }
+        .post-form label {
+            display: block;
+            margin-top: 10px;
+        }
+        .post-form input, .post-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .post-form button {
+            margin-top: 15px;
+            padding: 8px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .item-list {
+            list-style: none;
+            padding: 0;
+        }
+        .item-card {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .item-card h3 {
+            margin: 0 0 5px 0;
+        }
+        .item-card .meta {
+            color: #555;
+            font-size: 0.9em;
+        }
+        .item-card .meta span {
+            margin-right: 15px;
+        }
+        .item-card a {
+            text-decoration: none;
+            color: #2196F3;
+        }
+        .item-card a:hover {
+            text-decoration: underline;
+        }
+        .sold {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+        .btn {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        .btn:hover {
+            background: #1976D2;
+        }
+        .flash {
+            background: #ffc107;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tutor Marketplace</h1>
+
+        <!-- Search/Filter -->
+        <div class="search-form">
+            <form method="GET" action="/">
+                <input type="text" name="q" placeholder="Search tutors..." value="{{ query }}">
+                <select name="subject">
+                    <option value="">All Subjects</option>
+                    {% for s in subjects %}
+                    <option value="{{ s }}" {% if subject_filter == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Filter</button>
+            </form>
+        </div>
+
+        <!-- Post New Listing -->
+        <div class="post-form">
+            <h2>Post a New Tutoring Offer</h2>
+            <form method="POST" action="/post">
+                <label>Your Name *</label>
+                <input type="text" name="posted_by" required>
+                <label>Title *</label>
+                <input type="text" name="title" required>
+                <label>Subject *</label>
+                <input type="text" name="subject" required>
+                <label>Hourly Rate ($) *</label>
+                <input type="number" name="hourly_rate" min="0" required>
+                <label>Location *</label>
+                <input type="text" name="location" required>
+                <label>Availability *</label>
+                <input type="text" name="availability" required placeholder="e.g. Mon-Fri 6-9pm">
+                <label>Description *</label>
+                <textarea name="description" rows="4" required></textarea>
+                <label>Contact Info (optional)</label>
+                <input type="text" name="contact_info" placeholder="email or phone">
+                <button type="submit">Post Listing</button>
+            </form>
+        </div>
+
+        <!-- Listings -->
+        <h2>Available Tutors</h2>
+        {% if items %}
+        <ul class="item-list">
+            {% for item in items %}
+            <li class="item-card {% if item.is_sold %}sold{% endif %}">
+                <h3><a href="/items/{{ item.id }}">{{ item.title }}</a></h3>
+                <div class="meta">
+                    <span>Subject: {{ item.subject }}</span>
+                    <span>Rate: ${{ item.hourly_rate }}/hr</span>
+                    <span>Location: {{ item.location }}</span>
+                    <span>Posted by: {{ item.posted_by }}</span>
+                </div>
+                <p>{{ item.description[:100] }}{% if item.description|length > 100 %}...{% endif %}</p>
+                {% if item.is_sold %}
+                <span style="color:red;font-weight:bold;">SOLD</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No tutors found. Be the first to post!</p>
+        {% endif %}
+    </div>
+</body>
+</html>
+<!-- not sure why -->
